@@ -480,6 +480,24 @@ check("不再持久化主题键", clientSource.includes("dsh.terminal.theme") ==
 check("不再有手动开关", clientSource.includes("themeButton") === false && clientSource.includes("toggleTheme") === false);
 check("按容器背景色取调色板", clientSource.includes("function paletteFor(") && clientSource.includes("function terminalPalette("));
 
+// 会话键带会话 id：同一工作区的两个会话各开一个 shell，不再抢同一个终端。
+check("会话键带会话分隔符", clientSource.includes("const SESSION_SEP"));
+check("可从会话键取回工作区路径", clientSource.includes("function cwdOfKey(key)"));
+check("侧栏页签按会话取键", clientSource.includes("keyOf(cwd, sessionId)"));
+check("浮层按会话取键", clientSource.includes("keyOf(wsCwd, wsSessionId)"));
+check("后端仍收到纯工作区路径", clientSource.includes("const sessionCwd = cwdOfKey(s.key);"));
+check("每个环境的常驻 shell 数量有上限", clientSource.includes("const MAX_SESSIONS_PER_ENV = 10"));
+check("超出时回收最久未用的", clientSource.includes("function enforceLimit(keepKey)"));
+check("两个界面都执行回收", /core\.enforceLimit\(activeKey\)/.test(clientSource));
+check("关闭会话会通知视图", clientSource.includes("function notifyClosed()"));
+check("core 暴露关闭计数与容器", clientSource.includes("closeCount: () => closes,") && clientSource.includes("containerOf,"));
+check("关闭当前终端时回收 shell 再删页签", clientSource.includes("core.dispose(key);\n\t\t\t\t\t\t\tif (clickTabCloseById(tabIdOfKey(key))) return;"));
+check("按 id 关页签的实现", clientSource.includes("function clickTabCloseById(id)"));
+check("页签 id 登记表", clientSource.includes("const tabIdsByKey = new Map()"));
+check("其他会话没打开时改它持久化的布局", clientSource.includes("dropStoredTerminalTabs(sessionIdOf(key));"));
+check("两个界面都订阅了关闭", /core\.subscribeClosed\(setCloseCount\)/.test(clientSource));
+check("关闭后重建的依赖已带上 closeCount", /\[activeKey, closeCount, integrationMode, flash\]/.test(clientSource) && /\[activeKey, closeCount, flash\]/.test(clientSource));
+
 console.log("\n场景 11：终端后端选择（优先独立进程，不可达时回退同源）");
 check("默认优先连独立终端进程 :3110", sockets[0]?.url.includes(":3110/ws"), String(sockets[0]?.url));
 check("独立进程 URL 带 cols/rows/cwd", /cols=\d+/.test(sockets[0]?.url ?? "") && sockets[0].url.includes("cwd="), String(sockets[0]?.url));
@@ -665,6 +683,9 @@ clearTerm.written.length = 0;
 clearSocket.onmessage?.({ data: "NEW-OUTPUT\r\n" });
 await new Promise((r) => setTimeout(r, 60));
 check("清屏之后的新输出正常写入", clearTerm.written.join("").includes("NEW-OUTPUT"), JSON.stringify(clearTerm.written.join("")));
+
+check(clientSource.includes('right.closeHandlers'), 'closing a tab recycles its shell');
+check(clientSource.includes('core.dispose(key)'), 'the close hook disposes our own session');
 
 console.log(`\n结果：通过 ${pass}，失败 ${fail}`);
 process.exit(fail === 0 ? 0 : 1);
