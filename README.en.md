@@ -86,10 +86,10 @@ After installing, upgrading, or uninstalling, **fully quit and relaunch DSH** (i
 
 ## First run
 
-- **Entry point**: the **New Terminal** card on the sidebar start page; its shortcut, Ctrl+`, is shown in the card corner. It opens as a **Terminal** tab, and a conversation keeps only one terminal tab.
+- **Entry point**: the **New Terminal** card on the sidebar start page; its shortcut, Ctrl+`, is shown in the card corner. It opens as a **Terminal** tab; the same conversation can open more terminal tabs with **+** or **New Terminal**, each with its own shell.
 - **What you see**: the status dot reads "Connecting…" and then "Connected". A gray line at the top says the persistent terminal has started for this workspace and keeps running when you switch away; the shell prompt follows.
 - **How the default shell is chosen**: from the workspace directory — a Docker workspace enters the container, a WSL path enters that distribution, a workspace with a remote marker uses SSH; Windows uses cmd locally, macOS / Linux use the login shell (`-l`).
-- **Recent choice**: a shell you pick manually is remembered per workspace in browser storage (`dsh.terminal.shells`) and reused next time; conversations in the same workspace share one terminal.
+- **Recent choice**: a shell you pick manually is remembered per workspace in browser storage (`dsh.terminal.shells`) and reused next time; each conversation in the same workspace has its own terminal, and the tabs inside one conversation do not share one either.
 
 ## Features
 

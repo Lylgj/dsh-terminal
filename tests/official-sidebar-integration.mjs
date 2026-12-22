@@ -210,7 +210,7 @@ console.log("\n场景 2：官方 tab 类型描述符");
 const definition = typeRegistrations[0];
 check("id = 包名（槽位 key 一致）", definition?.id === "dsh-terminal", definition?.id);
 check("kind = terminal（接管内置终端）", definition?.kind === "terminal", definition?.kind);
-check("multiple = false（同会话只开一个页签）", definition?.multiple === false);
+check("multiple = true（同一会话可开多个终端页签）", definition?.multiple === true);
 check("keepMounted = true（切页签保留正文）", definition?.keepMounted === true);
 check("priority = extension（扩展档接管 builtin）", definition?.priority === "extension");
 check("title 是函数且返回「终端」", typeof definition?.title === "function" && definition.title() === "终端");
